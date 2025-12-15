@@ -81,28 +81,112 @@ fn digits(n: u64) u32 {
     return count;
 }
 
-fn repeat(n: u64) u64 {
-    return n * std.math.pow(u64, 10, digits(n)) + n;
+fn repeat(n: u64, k: u8) u64 {
+    // std.debug.print("{} {}\n", .{n, k});
+
+    var res: u64 = 0;
+
+    for (0..k) |i| {
+        res += n * std.math.pow(u64, 10, digits(n) * i);
+    }
+
+    return res;
+
+    // return n * std.math.pow(u64, 10, digits(n)) + n;
 }
 
-fn InvalidSum(range: Range) u64 {
-    const digitCount = digits(range.start);
+fn isRepeating(n: u64, times: u8) bool {
+    if (digits(n) % times != 0) {
+        return false;
+    }
 
-    var n = range.start / std.math.pow(u64, 10, @divFloor(digitCount + 1, 2));
+    const mod = std.math.pow(u64, 10, @divFloor(digits(n) + times - 1, times));
 
-    std.debug.print("{} {}\n", .{ n, repeat(n) });
+    const rem = n % mod;
+
+    var mutN = n;
+
+    while (mutN > 0) {
+        if (mutN % mod != rem) {
+            return false;
+        }
+
+        mutN /= mod;
+    }
+
+    // std.debug.print("{} repeats n = {}\n", .{ n, times });
+    return true;
+}
+
+fn isRepeatingAny(n: u64, maxTimes: u8) bool {
+    var times = maxTimes;
+
+    while (times > 1) {
+        if (isRepeating(n, times)) {
+            return true;
+        }
+
+        times -= 1;
+    }
+
+    return false;
+}
+
+// fn isRepeatingAny2(n: u64, maxTimes: u8) bool {
+//     
+// }
+
+fn InvalidSum(range: Range, times: u8) u64 {
+    // const digitCount = ;
+
+    const n1 = range.start / std.math.pow(u64, 10, (times - 1) * @divFloor(digits(range.start) + times - 1, times));
+    const n2 = range.end / std.math.pow(u64, 10, (times - 1) * @divFloor(digits(range.end) + times - 1, times));
+
+    // const ns = [_]u64{n1, n2};
+    //
+    // const nSlice = if (n2 < n1) ns[0..] else ns[0..1];
 
     var invSum: u64 = 0;
 
-    while (repeat(n) < range.start) {
-        n += 1;
-    }
+    // for (nSlice) |start_n| {
+        var n = if (n1 < n2) n1 else n2;
 
-    while (repeat(n) <= range.end) {
-        std.debug.print("{}\n", .{ repeat(n) });
+        // std.debug.print("{} - n = {} k = {} rep = {}\n", .{ range, n, times, repeat(n, times) });
 
-        invSum += repeat(n);
-        n += 1;
+        while (repeat(n, times) < range.start) {
+            n += 1;
+        }
+
+        while (repeat(n, times) <= range.end) {
+            const repNum = repeat(n, times);
+
+            if (!isRepeatingAny(n, times - 1)) {
+                invSum += repNum;
+
+            // std.debug.print("{} - add\n", .{ repNum });
+
+            } else {
+
+            // std.debug.print("{}\n", .{ repNum });
+
+            }
+
+            n += 1;
+        }
+    // }
+
+    return invSum;
+}
+
+fn InvalidSumMultiple(range: Range) u64 {
+    var invSum: u64 = 0;
+
+    var times: u8 = 2;
+
+    while (times <= digits(range.end)) {
+        invSum += InvalidSum(range, times);
+
+        times += 1;
     }
 
     return invSum;
@@ -125,11 +209,23 @@ pub fn main() !void {
     // Part 1
     var invSum: u64 = 0;
     for (ranges) |rng| {
-        std.debug.print("{}\n", .{ rng });
+        // std.debug.print("{}\n", .{ rng });
 
-        invSum += InvalidSum(rng);
+        invSum += InvalidSum(rng, 2);
 
     }
 
-    std.debug.print("invalid sum: {}\n", .{invSum});
+    std.debug.print("Part 1 - invalid sum: {}\n", .{invSum});
+
+
+    // Part 2
+    var invSum2: u64 = 0;
+    for (ranges) |rng| {
+        // std.debug.print("{} - {}\n\n", .{ rng, InvalidSumMultiple(rng) });
+
+        invSum2 += InvalidSumMultiple(rng);
+
+    }
+
+    std.debug.print("Part 2 - invalid sum: {}\n", .{invSum2});
 }
