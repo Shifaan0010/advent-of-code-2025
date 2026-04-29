@@ -1,3 +1,6 @@
+from collections import defaultdict
+import math
+import itertools
 import sys
 from functools import cache
 import numpy as np
@@ -182,6 +185,46 @@ def min_buttons_to_joltage_3(joltage, buttons, idx):
     # print(np.array(joltage).reshape((light_count, 1)))
     return sum(vals), vals
 
+def min_buttons_to_joltage_4(joltage, buttons):
+    button_combination_sums =  [
+            (len(pressed_btns), tuple(sum((1 for b in pressed_btns if i in b), start=0) for i in range(len(joltage))))
+            for pressed_btns in itertools.chain(*(itertools.combinations(buttons, r) for r in range(0, len(buttons) + 1)))
+        ]
+
+    button_combination_dict = defaultdict(list)
+
+                                    
+    for cnt, btn_sum in button_combination_sums:
+        button_combination_dict[tuple(n % 2 for n in btn_sum)].append((cnt, btn_sum))
+
+    # print(button_combination_dict)
+
+
+    @cache
+    def min_buttons(target):
+        # print(target)
+
+        if any(n < 0 for n in target):
+            return math.inf
+
+        if all(n == 0 for n in target):
+            return 0
+        else:
+            min_btns = math.inf
+
+            for btn_count, pressed_sum in button_combination_dict[tuple(n % 2 for n in target)]:
+                new_joltage = tuple(j - p for j, p in zip(target, pressed_sum))
+
+                if all(n % 2 == 0 for n in new_joltage):
+                    # print(pressed_sum, new_joltage)
+
+                    curr_min_btns = btn_count + 2 * min_buttons(tuple(n // 2 for n in new_joltage))
+                    min_btns = min(min_btns, curr_min_btns)
+
+            return min_btns
+
+    return min_buttons(tuple(joltage))
+            
 schematics = [parse_schem(line) for line in sys.stdin]
 
 total_button_presses = 0
@@ -195,14 +238,15 @@ for i, (lights, buttons, joltage) in enumerate(schematics):
 
     # j_count, j_btns = min_buttons_to_joltage(joltage, buttons)
     # j_count, j_btns = min_buttons_to_joltage_2(joltage, buttons)
-    j_count, j_btns = min_buttons_to_joltage_3(joltage, buttons, i)
+    # j_count, j_btns = min_buttons_to_joltage_3(joltage, buttons, i)
+    j_count= min_buttons_to_joltage_4(joltage, buttons)
 
-    # print(j_count, j_btns)
+    print(j_count)
     # print()
 
     total_j_button_presses += j_count
 
-    print(j_btns)
+    # print(j_btns)
 
 print(total_button_presses)
 print(total_j_button_presses)
