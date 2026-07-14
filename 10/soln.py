@@ -4,6 +4,7 @@ import itertools
 import sys
 from functools import cache
 import numpy as np
+import scipy as sp
 import pulp as pl
 
 
@@ -224,6 +225,25 @@ def min_buttons_to_joltage_4(joltage, buttons):
             return min_btns
 
     return min_buttons(tuple(joltage))
+
+def gaussian_elim(m):
+    pass
+
+def min_buttons_to_joltage_5(joltage, buttons):
+    light_count = len(joltage)
+
+    m = np.array([np.array([1 if i in btn else 0 for i in range(light_count)]) for btn in buttons]).T
+    x = np.array(joltage).reshape((light_count, 1))
+
+    # print(joltage, buttons)
+    # print(m, x)
+
+    m_x = np.concatenate([m, x], axis=1)
+
+    print(m_x)
+    print(sp.linalg.lu(m_x, permute_l=True)[1])
+
+    return 0
             
 schematics = [parse_schem(line) for line in sys.stdin]
 
@@ -239,7 +259,7 @@ for i, (lights, buttons, joltage) in enumerate(schematics):
     # j_count, j_btns = min_buttons_to_joltage(joltage, buttons)
     # j_count, j_btns = min_buttons_to_joltage_2(joltage, buttons)
     # j_count, j_btns = min_buttons_to_joltage_3(joltage, buttons, i)
-    j_count= min_buttons_to_joltage_4(joltage, buttons)
+    j_count = min_buttons_to_joltage_5(joltage, buttons)
 
     print(j_count)
     # print()

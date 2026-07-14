@@ -95,7 +95,7 @@ count_paths_rec :: proc(graph: ^map[string][]string, start: string, end: string,
 }
 
 cache_key :: proc(start: string, intermediate: []string) -> string {
-	return fmt.aprintf("%s-%v", start, intermediate)
+	return fmt.aprintf("%s-%v", start, intermediate) // memory leak
 }
 
 count_paths_intermediate :: proc(graph: ^map[string][]string, start: string, end: string, intermediate: []string) -> u64 {
