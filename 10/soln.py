@@ -54,7 +54,7 @@ def min_buttons_to_target(target: set, buttons: tuple[frozenset]):
 
 
 def min_buttons_to_target_2(target: set, buttons: tuple[frozenset]):
-    @cache
+    @cache2
     def min_btns(trgt, i):
         if trgt == set():
             return 0, []
@@ -251,7 +251,7 @@ total_button_presses = 0
 total_j_button_presses = 0
 
 for i, (lights, buttons, joltage) in enumerate(schematics):
-    # count, btns = min_buttons_to_target_2(lights, buttons)
+    count, btns = min_buttons_to_target_2(lights, buttons)
     # total_button_presses += count
 
     # print(btns)
